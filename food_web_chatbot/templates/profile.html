@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - FoodBot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>FoodBot</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Menu</a>
+                    <a href="/cart" class="nav-link cart-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="/orders" class="nav-link">Orders</a>
+                    <a href="/favorites" class="nav-link">Favorites</a>
+                    <a href="/profile" class="nav-link active">
+                        <i class="fas fa-user-circle"></i>
+                        Profile
+                    </a>
+                    {% if current_user.is_admin %}
+                        <a href="/admin" class="nav-link">Admin</a>
+                    {% endif %}
+                    <a href="/logout" class="nav-link">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" style="margin: 2rem auto; padding: 0 20px;">
+        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 2rem; border-radius: 16px; margin-bottom: 2rem;">
+            <h1 style="margin-bottom: 0.5rem;">
+                <i class="fas fa-user-circle"></i> My Profile
+            </h1>
+            <p style="opacity: 0.9;">Manage your personal information and preferences</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem;">
+            <!-- Sidebar -->
+            <div style="background: var(--white); padding: 1.5rem; border-radius: 16px; box-shadow: var(--shadow); height: fit-content;">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar">
+                        <div class="avatar-circle">
+                            <span>{{ current_user.username[:2].upper() }}</span>
+                        </div>
+                        <h3>{{ current_user.username }}</h3>
+                        <p class="email">{{ current_user.email }}</p>
+                        <div class="member-since">
+                            <i class="fas fa-calendar"></i>
+                            Member since {{ current_user.created_at.strftime('%B %Y') }}
+                        </div>
+                    </div>
+                    
+                    <nav class="profile-nav">
+                        <a href="#personal" class="profile-nav-link active" onclick="showSection('personal')">
+                            <i class="fas fa-user"></i>
+                            Personal Info
+                        </a>
+                        <a href="#addresses" class="profile-nav-link" onclick="showSection('addresses')">
+                            <i class="fas fa-map-marker-alt"></i>
+                            My Addresses
+                        </a>
+                        <a href="#security" class="profile-nav-link" onclick="showSection('security')">
+                            <i class="fas fa-shield-alt"></i>
+                            Security
+                        </a>
+                        <a href="#preferences" class="profile-nav-link" onclick="showSection('preferences')">
+                            <i class="fas fa-cog"></i>
+                            Preferences
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div>
+                <!-- Personal Info Section -->
+                <div id="personalSection" class="profile-section active">
+                    <h2 style="color: var(--dark); margin-bottom: 1.5rem;">
+                        <i class="fas fa-user"></i> Personal Information
+                    </h2>
+                    
+                    <div style="background: var(--white); padding: 2rem; border-radius: 16px; box-shadow: var(--shadow);">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="username" value="{{ current_user.username }}" disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="email" value="{{ current_user.email }}" disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-phone"></i>
+                                <input type="tel" id="phone" placeholder="Add phone number">
+                            </div>
+                        </div>
+                        
+                        <button class="btn-primary" onclick="updatePersonalInfo()">
+                            <i class="fas fa-save"></i>
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Addresses Section -->
+                <div id="addressesSection" class="profile-section" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 style="color: var(--dark);">
+                            <i class="fas fa-map-marker-alt"></i> My Addresses
+                        </h2>
+                        <button class="btn-primary" onclick="showAddAddressModal()">
+                            <i class="fas fa-plus"></i>
+                            Add New Address
+                        </button>
+                    </div>
+                    
+                    <div id="addressesList">
+                        <!-- Addresses will be loaded here -->
+                        <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                            <i class="fas fa-map-marker-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No addresses saved yet</p>
+                            <button class="btn-primary" onclick="showAddAddressModal()">
+                                <i class="fas fa-plus"></i>
+                                Add Your First Address
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Section -->
+                <div id="securitySection" class="profile-section" style="display: none;">
+                    <h2 style="color: var(--dark); margin-bottom: 1.5rem;">
+                        <i class="fas fa-shield-alt"></i> Security
+                    </h2>
+                    
+                    <div style="background: var(--white); padding: 2rem; border-radius: 16px; box-shadow: var(--shadow);">
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="currentPassword" placeholder="Enter current password">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="newPassword" placeholder="Enter new password">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                            </div>
+                        </div>
+                        
+                        <button class="btn-primary" onclick="changePassword()">
+                            <i class="fas fa-key"></i>
+                            Change Password
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preferences Section -->
+                <div id="preferencesSection" class="profile-section" style="display: none;">
+                    <h2 style="color: var(--dark); margin-bottom: 1.5rem;">
+                        <i class="fas fa-cog"></i> Preferences
+                    </h2>
+                    
+                    <div style="background: var(--white); padding: 2rem; border-radius: 16px; box-shadow: var(--shadow);">
+                        <div class="preference-item">
+                            <div>
+                                <h4>Email Notifications</h4>
+                                <p>Receive order updates and promotions via email</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="emailNotifications" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div>
+                                <h4>SMS Notifications</h4>
+                                <p>Receive order updates via SMS</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="smsNotifications">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div>
+                                <h4>Dietary Preferences</h4>
+                                <p>Show vegetarian options first</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="vegetarianFirst">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 2rem;">
+                            <label for="defaultAddress">Default Delivery Address</label>
+                            <select id="defaultAddress">
+                                <option value="">Select default address</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn-primary" onclick="savePreferences()">
+                            <i class="fas fa-save"></i>
+                            Save Preferences
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Address Modal -->
+    <div id="addAddressModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-map-marker-alt"></i> Add New Address</h3>
+                <span class="close" onclick="closeModal('addAddressModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="addressLabel">Label (Home, Work, etc.)</label>
+                    <input type="text" id="addressLabel" placeholder="e.g., Home, Office">
+                </div>
+                
+                <div class="form-group">
+                    <label for="addressLine1">Address Line 1</label>
+                    <input type="text" id="addressLine1" placeholder="Street address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="addressLine2">Address Line 2 (Optional)</label>
+                    <input type="text" id="addressLine2" placeholder="Apartment, suite, unit">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" placeholder="City">
+                    </div>
+                    <div class="form-group">
+                        <label for="state">State</label>
+                        <input type="text" id="state" placeholder="State">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="zipCode">Zip Code</label>
+                        <input type="text" id="zipCode" placeholder="Zip code">
+                    </div>
+                    <div class="form-group">
+                        <label for="country">Country</label>
+                        <input type="text" id="country" value="India" disabled>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactNumber">Contact Number</label>
+                    <input type="tel" id="contactNumber" placeholder="Phone number for delivery">
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" id="setAsDefault" class="form-check-input">
+                    <label for="setAsDefault" class="form-check-label">Set as default address</label>
+                </div>
+                
+                <button class="btn-primary" style="width: 100%; margin-top: 1.5rem;" onclick="saveAddress()">
+                    <i class="fas fa-save"></i>
+                    Save Address
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // Show/hide profile sections
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.profile-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.profile-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(section + 'Section').style.display = 'block';
+            
+            // Add active class to clicked nav link
+            event.target.classList.add('active');
+            
+            // Load addresses if addresses section
+            if (section === 'addresses') {
+                loadAddresses();
+            }
+        }
+        
+        // Modal functions
+        function showAddAddressModal() {
+            document.getElementById('addAddressModal').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Load addresses from API
+        async function loadAddresses() {
+            try {
+                const response = await fetch('/api/addresses');
+                const data = await response.json();
+                
+                const addressesList = document.getElementById('addressesList');
+                
+                if (data.addresses && data.addresses.length > 0) {
+                    addressesList.innerHTML = data.addresses.map(address => `
+                        <div class="address-card" data-address-id="${address.id}">
+                            <div class="address-header">
+                                <div>
+                                    <strong>${address.label}</strong>
+                                    ${address.is_default ? '<span class="default-badge">Default</span>' : ''}
+                                </div>
+                                <div class="address-actions">
+                                    <button class="btn-icon" onclick="editAddress(${address.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon" onclick="deleteAddress(${address.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="address-body">
+                                <p>${address.address_line1}</p>
+                                ${address.address_line2 ? `<p>${address.address_line2}</p>` : ''}
+                                <p>${address.city}, ${address.state} ${address.zip_code}</p>
+                                <p>${address.country}</p>
+                                <p class="contact-number">
+                                    <i class="fas fa-phone"></i> ${address.contact_number}
+                                </p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    addressesList.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                            <i class="fas fa-map-marker-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No addresses saved yet</p>
+                            <button class="btn-primary" onclick="showAddAddressModal()">
+                                <i class="fas fa-plus"></i>
+                                Add Your First Address
+                            </button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading addresses:', error);
+                showToast('Failed to load addresses', 'error');
+            }
+        }
+        
+        // Save new address
+        async function saveAddress() {
+            const addressData = {
+                label: document.getElementById('addressLabel').value,
+                address_line1: document.getElementById('addressLine1').value,
+                address_line2: document.getElementById('addressLine2').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                zip_code: document.getElementById('zipCode').value,
+                country: document.getElementById('country').value,
+                contact_number: document.getElementById('contactNumber').value,
+                is_default: document.getElementById('setAsDefault').checked
+            };
+            
+            // Validation
+            if (!addressData.label || !addressData.address_line1 || !addressData.city || !addressData.state || !addressData.zip_code || !addressData.contact_number) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/addresses', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(addressData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Address saved successfully');
+                    closeModal('addAddressModal');
+                    loadAddresses();
+                    
+                    // Clear form
+                    document.getElementById('addressLabel').value = '';
+                    document.getElementById('addressLine1').value = '';
+                    document.getElementById('addressLine2').value = '';
+                    document.getElementById('city').value = '';
+                    document.getElementById('state').value = '';
+                    document.getElementById('zipCode').value = '';
+                    document.getElementById('contactNumber').value = '';
+                    document.getElementById('setAsDefault').checked = false;
+                } else {
+                    showToast(data.message || 'Failed to save address', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving address:', error);
+                showToast('Failed to save address', 'error');
+            }
+        }
+        
+        // Update personal info
+        async function updatePersonalInfo() {
+            const phone = document.getElementById('phone').value;
+            
+            try {
+                const response = await fetch('/api/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Personal information updated');
+                } else {
+                    showToast(data.message || 'Failed to update', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showToast('Failed to update profile', 'error');
+            }
+        }
+        
+        // Change password
+        async function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showToast('Please fill in all password fields', 'error');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Password changed successfully');
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    showToast(data.message || 'Failed to change password', 'error');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+                showToast('Failed to change password', 'error');
+            }
+        }
+        
+        // Save preferences
+        async function savePreferences() {
+            const preferences = {
+                email_notifications: document.getElementById('emailNotifications').checked,
+                sms_notifications: document.getElementById('smsNotifications').checked,
+                vegetarian_first: document.getElementById('vegetarianFirst').checked,
+                default_address_id: document.getElementById('defaultAddress').value
+            };
+            
+            try {
+                const response = await fetch('/api/preferences', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(preferences)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Preferences saved');
+                } else {
+                    showToast(data.message || 'Failed to save preferences', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving preferences:', error);
+                showToast('Failed to save preferences', 'error');
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Update cart badge
+        async function updateCartCount() {
+            try {
+                const response = await fetch('/api/cart');
+                const data = await response.json();
+                
+                const totalItems = data.items.reduce((sum, item) => sum + item.quantity, 0);
+                
+                const cartBadge = document.getElementById('cartBadge');
+                if (cartBadge) {
+                    cartBadge.textContent = totalItems;
+                    cartBadge.style.display = totalItems > 0 ? 'flex' : 'none';
+                }
+            } catch (error) {
+                console.error('Error updating cart count:', error);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            // Close modal when clicking outside
+            window.onclick = function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                }
+            };
+        });
+    </script>
+
+    <style>
+        .profile-sidebar {
+            text-align: center;
+        }
+        
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .profile-sidebar h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .email {
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+        
+        .member-since {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .profile-nav-link {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: var(--transition);
+        }
+        
+        .profile-nav-link:hover {
+            background: var(--light-gray);
+        }
+        
+        .profile-nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .profile-section {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .input-with-icon input {
+            padding-left: 3rem;
+        }
+        
+        .address-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+        
+        .address-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .address-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .default-badge {
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+        
+        .address-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        
+        .btn-icon:hover {
+            background: var(--light-gray);
+            color: var(--primary);
+        }
+        
+        .address-body p {
+            margin: 0.25rem 0;
+            color: var(--dark);
+        }
+        
+        .contact-number {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .preference-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .preference-item:last-child {
+            border-bottom: none;
+        }
+        
+        .preference-item h4 {
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+        }
+        
+        .preference-item p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background-color: var(--white);
+            margin: 10% auto;
+            padding: 0;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: var(--gray);
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .close:hover {
+            color: var(--dark);
+        }
+        
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .form-check-label {
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container > div:first-child {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-sidebar {
+                margin-bottom: 2rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+        }
+    </style>
+</body>
+</html>

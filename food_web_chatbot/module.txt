@@ -1,0 +1,83 @@
+1. AI CHATBOT MODULE (chatbot.py)
+Natural language food ordering
+
+Smart food recommendations
+
+Intent recognition (order, track, help)
+
+Cart management via chat
+
+Menu navigation assistance
+
+2. USER AUTHENTICATION MODULE (login.html, register.html, models.py)
+User registration and login
+
+Password security
+
+Session management
+
+Guest user support
+
+3. MENU MANAGEMENT MODULE (models.py, admin.html)
+Add/edit/delete food items
+
+Category organization (main, dessert, beverage)
+
+Price and image management
+
+Availability tracking
+
+4. SHOPPING CART MODULE (cart.html, models.py)
+Add/remove items from cart
+
+Quantity management
+
+Price calculation
+
+Checkout process
+
+5. ORDER MANAGEMENT MODULE (orders.html, models.py)
+Order history tracking
+
+Order status display
+
+Reorder functionality
+
+6. FAVORITES SYSTEM MODULE (favorites.html, models.py)
+Save favorite items
+
+Quick access to liked foods
+
+Favorite item management
+
+7. PAYMENT PROCESSING MODULE (cart.html)
+Multiple payment methods (Card, PayPal)
+
+Secure payment form
+
+Order confirmation
+
+8. REVIEW SYSTEM MODULE (models.py)
+Star rating system (1-5)
+
+User reviews and comments
+
+Average rating calculation
+
+9. ADMIN DASHBOARD MODULE (admin.html, analytics.html)
+Menu item management
+
+Sales analytics
+
+User management
+
+Business insights
+
+
+
+
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'bytebots0@gmail.com'
+app.config['MAIL_PASSWORD'] = 'pqor urej ccqj zixz'

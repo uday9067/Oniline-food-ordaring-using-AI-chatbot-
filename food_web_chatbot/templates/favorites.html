@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Favorites - FoodBot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>FoodBot</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Menu</a>
+                    <a href="/cart" class="nav-link cart-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="/favorites" class="nav-link active">
+                        <i class="fas fa-heart"></i>
+                        Favorites
+                    </a>
+                    <a href="/orders" class="nav-link">Orders</a>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                            <a href="/admin" class="nav-link">Admin</a>
+                        {% endif %}
+                        <a href="/logout" class="nav-link">Logout ({{ current_user.username }})</a>
+                    {% else %}
+                        <a href="/login" class="nav-link">Login</a>
+                        <a href="/register" class="nav-link">Register</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" style="margin: 2rem auto; padding: 0 20px;">
+        <div style="background: var(--white); padding: 2rem; border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 2rem;">
+            <h1 style="color: var(--dark); margin-bottom: 0.5rem;">
+                <i class="fas fa-heart" style="color: var(--primary);"></i> My Favorites
+            </h1>
+            <p style="color: var(--gray);">Your loved food items</p>
+        </div>
+
+        {% if favorites %}
+        <div class="menu-grid">
+            {% for favorite in favorites %}
+            <div class="menu-card" data-category="{{ favorite.food_item.category }}">
+                <div class="menu-card-image">
+                    <img src="{{ favorite.food_item.image_url if favorite.food_item.image_url else 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' }}" 
+                         alt="{{ favorite.food_item.name }}"
+                         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'">
+                    <div class="menu-card-badge">{{ favorite.food_item.category }}</div>
+                    <div class="favorite-icon active" onclick="toggleFavorite('{{ favorite.food_item.name }}')">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                </div>
+                <div class="menu-card-content">
+                    <h3 class="menu-card-title">{{ favorite.food_item.name.replace('-', ' ').title() }}</h3>
+                    <p class="menu-card-description">{{ favorite.food_item.description }}</p>
+                    <div class="menu-card-footer">
+                        <span class="menu-card-price">${{ "%.2f"|format(favorite.food_item.price) if favorite.food_item.price else "0.00" }}</span>
+                        <button class="btn-add-cart" onclick="quickAddToCart('{{ favorite.food_item.name }}')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 4rem 2rem; background: var(--white); border-radius: 16px; box-shadow: var(--shadow);">
+            <div style="font-size: 5rem; color: var(--light-gray); margin-bottom: 1rem;">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--dark);">No favorites yet</h2>
+            <p style="color: var(--gray); margin-bottom: 2rem;">Start adding your favorite items by clicking the heart icon on menu items!</p>
+            <button class="btn-primary" onclick="window.location.href='/'">
+                <i class="fas fa-utensils"></i>
+                Browse Menu
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        async function toggleFavorite(itemName) {
+            console.log('❤️ Toggling favorite for:', itemName);
+            
+            // Show loading state on the heart icon
+            const heartIcons = document.querySelectorAll('.favorite-icon');
+            let currentHeart = null;
+            
+            heartIcons.forEach(icon => {
+                const card = icon.closest('.menu-card');
+                const cardItemName = card?.querySelector('.menu-card-title')?.textContent.toLowerCase().replace(/ /g, '-');
+                if (cardItemName === itemName) {
+                    currentHeart = icon;
+                    icon.classList.add('loading');
+                }
+            });
+            
+            try {
+                console.log('📡 Sending request to:', `/api/favorite/${itemName}`);
+                
+                const response = await fetch(`/api/favorite/${itemName}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                console.log('📡 Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Favorite API response:', data);
+                
+                if (data.success) {
+                    showToast(data.message);
+                    
+                    // Update heart icon visually
+                    if (currentHeart) {
+                        if (data.action === 'added') {
+                            currentHeart.classList.add('active');
+                            console.log('✅ Heart icon activated for:', itemName);
+                        } else {
+                            currentHeart.classList.remove('active');
+                            console.log('❌ Heart icon deactivated for:', itemName);
+                            
+                            // Remove the card from favorites page
+                            if (currentHeart.closest('.menu-card')) {
+                                currentHeart.closest('.menu-card').style.opacity = '0.5';
+                                setTimeout(() => {
+                                    if (currentHeart.closest('.menu-card')) {
+                                        currentHeart.closest('.menu-card').remove();
+                                    }
+                                    // Check if no favorites left
+                                    if (document.querySelectorAll('.menu-card').length === 0) {
+                                        window.location.reload();
+                                    }
+                                }, 500);
+                            }
+                        }
+                    }
+                    
+                } else {
+                    showToast(data.message || 'Failed to update favorites', 'error');
+                }
+                
+            } catch (error) {
+                console.error('❌ Toggle favorite error:', error);
+                
+                if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                    showToast('Network error. Please check your connection and try again.', 'error');
+                } else {
+                    showToast('Failed to update favorites: ' + error.message, 'error');
+                }
+            } finally {
+                // Remove loading state
+                if (currentHeart) {
+                    currentHeart.classList.remove('loading');
+                }
+            }
+        }
+
+        // Test API connection
+        async function testAPIconnection() {
+            try {
+                console.log('🧪 Testing API connection...');
+                const response = await fetch('/api/cart', {
+                    credentials: 'same-origin'
+                });
+                const data = await response.json();
+                console.log('API test result:', data);
+                return data;
+            } catch (error) {
+                console.error('API test failed:', error);
+                return null;
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            if (!toast || !toastMessage) {
+                console.error('Toast elements not found');
+                return;
+            }
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update cart badge on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            
+            // Test API connection on load
+            setTimeout(() => {
+                testAPIconnection();
+            }, 1000);
+        });
+        
+        async function updateCartCount() {
+            try {
+                console.log('🛒 Fetching cart data...');
+                const response = await fetch('/api/cart');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('🛒 Cart data:', data);
+                
+                const totalItems = data.items.reduce((sum, item) => sum + item.quantity, 0);
+                
+                // Update cart badge
+                const cartBadge = document.getElementById('cartBadge');
+                if (cartBadge) {
+                    cartBadge.textContent = totalItems;
+                    cartBadge.style.display = totalItems > 0 ? 'flex' : 'none';
+                    console.log(`🛒 Cart badge updated: ${totalItems} items`);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error updating cart count:', error);
+            }
+        }
+        
+        async function quickAddToCart(itemName) {
+            console.log('🛒 Quick adding to cart:', itemName);
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: `add ${itemName}` })
+                });
+                
+                const data = await response.json();
+                
+                // Update cart count immediately
+                updateCartCount();
+                
+                const displayName = itemName.replace(/-/g, ' ');
+                showToast(`${displayName} added to cart!`);
+                
+            } catch (error) {
+                console.error('❌ Add to cart error:', error);
+                showToast('Failed to add item to cart', 'error');
+            }
+        }
+    </script>
+    
+    <style>
+        .favorite-icon.loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .favorite-icon.loading i {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #51CF66;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.error {
+            background: #FF6B6B;
+        }
+        
+        .toast.info {
+            background: #4ECDC4;
+        }
+    </style>
+</body>
+</html>

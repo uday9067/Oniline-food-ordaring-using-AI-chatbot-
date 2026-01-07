@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Me - FoodBot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>FoodBot</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Menu</a>
+                    <a href="/cart" class="nav-link cart-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="/about" class="nav-link active">About</a>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                            <a href="/admin" class="nav-link">Admin</a>
+                        {% endif %}
+                        <a href="/logout" class="nav-link">Logout ({{ current_user.username }})</a>
+                    {% else %}
+                        <a href="/login" class="nav-link">Login</a>
+                        <a href="/register" class="nav-link">Register</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" style="margin: 2rem auto; padding: 0 20px;">
+        <!-- Hero Section -->
+        <div class="about-hero">
+            <div class="profile-section">
+                <div class="profile-image">
+                    <img src="{{ url_for('static', filename='images/uday.jpg') }}" 
+                         alt="Uday Suryavanshi"
+                         onerror="this.style.display='none'; document.querySelector('.profile-image .fa-user').style.display='flex';">
+                    <i class="fas fa-user" style="display: none; font-size: 3rem; color: white;"></i>
+                </div>
+                <div class="profile-info">
+                    <h1>Uday Suryavanshi</h1>
+                    <p class="tagline">AI & Machine Learning Enthusiast</p>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>BSc Computer Science</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Baramati, Maharashtra</span>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span> Masters in computer application </span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Pune, Maharashtra</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Education Section -->
+        <div class="about-section">
+            <h2 class="section-title">
+                <i class="fas fa-graduation-cap"></i>
+                Education
+            </h2>
+            <div class="education-grid">
+                <div class="education-card">
+                    <div class="edu-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="edu-details">
+                        <h3>Bachelor of Science (Computer Science)</h3>
+                        <p class="institution">Madhoji College, Phaltan</p>
+                        <p class="duration">2022 - 2025</p>
+                    </div>
+                </div>
+                <div class="education-card">
+                    <div class="edu-icon">
+                        <i class="fas fa-mastercard"></i>
+                    </div>
+                    <div class="edu-details">
+                        <h3>Master of Computer Applications (MCA)</h3>
+                        <p class="institution">Planned</p>
+                        <p class="duration">2025 - 2027</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills Section -->
+        <div class="about-section">
+            <h2 class="section-title">
+                <i class="fas fa-code"></i>
+                Technical Skills
+            </h2>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3>AI & Machine Learning</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Machine Learning</span>
+                        <span class="skill-tag">Deep Learning</span>
+                        <span class="skill-tag">Computer Vision</span>
+                        <span class="skill-tag">Natural Language Processing</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Programming Languages</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">Java</span>
+                        <span class="skill-tag">C Programming</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Web Development</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Flask</span>
+                        <span class="skill-tag">HTML/CSS</span>
+                        <span class="skill-tag">JavaScript</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div class="about-section">
+            <h2 class="section-title">
+                <i class="fas fa-project-diagram"></i>
+                Projects
+            </h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-ship"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Titanic Survival Prediction</h3>
+                        <p>Machine learning model to predict passenger survival on Titanic</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Bangalore House Price Prediction</h3>
+                        <p>Real estate price prediction model for Bangalore properties</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Customer Churn Prediction</h3>
+                        <p>Predicting customer retention for businesses</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Object Detection using YOLO</h3>
+                        <p>Real-time object detection using YOLO algorithm</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Image Classification</h3>
+                        <p>Deep learning model for image classification tasks</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-pen-fancy"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Digit Prediction from Handwritten Digits</h3>
+                        <p>MNIST digit classification using neural networks</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>FoodWeb Assistant Chatbot using NLP</h3>
+                        <p>AI-powered food ordering chatbot with natural language processing</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="project-details">
+                        <h3>Event Management System</h3>
+                        <p>Full-stack web application for managing events</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Section -->
+        <div class="about-section">
+            <h2 class="section-title">
+                <i class="fas fa-trophy"></i>
+                Achievements & Awards
+            </h2>
+            <div class="achievements-list">
+                <div class="achievement-item">
+                    <div class="achievement-icon gold">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="achievement-details">
+                        <h3>First Prize - State Level C Coding Competition</h3>
+                        <p>Madhoji College, Phaltan</p>
+                    </div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-icon silver">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="achievement-details">
+                        <h3>Second Prize - State Level Sea Coding Competition</h3>
+                        <p>VPASCC - BSc(Computer Science)</p>
+                    </div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-icon bronze">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="achievement-details">
+                        <h3>Third Prize - State Level C Coding Competition</h3>
+                        <p>VPASCC - BBA(Computer Applications)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="about-section">
+            <h2 class="section-title">
+                <i class="fas fa-envelope"></i>
+                Get In Touch
+            </h2>
+            <div class="contact-actions">
+                <button class="contact-btn" onclick="showContactInfo()">
+                    <i class="fas fa-envelope"></i>
+                    Contact Information
+                </button>
+                <button class="contact-btn" onclick="window.location.href='/'">
+                    <i class="fas fa-utensils"></i>
+                    Back to FoodBot
+                </button>
+            </div>
+            <div id="contactInfo" class="contact-info-details" style="display: none;">
+                <div class="contact-detail">
+                    <i class="fas fa-envelope"></i>
+                    <span>udaysuryavanshi2@gmail.com</span>
+                </div>
+                <div class="contact-detail">
+                    <i class="fas fa-phone"></i>
+                    <span>+91 9067306576</span>
+                </div>
+                <div class="contact-detail">
+                    <i class="fab fa-linkedin"></i>
+                    <span>
+                        <a href="https://www.linkedin.com/in/uday-suryavanshi-7971a8286" target="_blank" style="color: var(--primary); text-decoration: none;">
+                            LinkedIn Profile
+                        </a>
+                    </span>
+                </div>
+                <div class="contact-detail">
+                    <i class="fab fa-github"></i>
+                    <span>
+                        <a href="https://github.com/uday9067" target="_blank" style="color: var(--primary); text-decoration: none;">
+                            GitHub Profile
+                        </a>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .about-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .profile-image {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            overflow: hidden;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .about-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .education-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .education-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--light-gray);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .education-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .edu-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .edu-details h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .institution {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .duration {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .skill-category h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .skill-tag {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .project-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--light-gray);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .project-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .project-details h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .project-details p {
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        .achievements-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--light-gray);
+            border-radius: 12px;
+        }
+
+        .achievement-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .achievement-icon.gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+        }
+
+        .achievement-icon.silver {
+            background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+            color: white;
+        }
+
+        .achievement-icon.bronze {
+            background: linear-gradient(135deg, #CD7F32, #8B4513);
+            color: white;
+        }
+
+        .achievement-details h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-btn {
+            padding: 1rem 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .contact-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .contact-info-details {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .contact-info-details a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .contact-info-details a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .profile-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .contact-actions {
+                flex-direction: column;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        function showContactInfo() {
+            const contactInfo = document.getElementById('contactInfo');
+            contactInfo.style.display = contactInfo.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Update cart badge
+        async function updateCartBadge() {
+            try {
+                const response = await fetch('/api/cart');
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                const badge = document.getElementById('cartBadge');
+                if (badge) {
+                    const count = data.items.reduce((sum, item) => sum + item.quantity, 0);
+                    badge.textContent = count;
+                    badge.style.display = count > 0 ? 'flex' : 'none';
+                }
+            } catch (error) {
+                console.error('Error updating cart badge:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartBadge();
+        });
+    </script>
+</body>
+</html>

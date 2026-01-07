@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register with OTP - FoodBot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>FoodBot</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Home</a>
+                    <a href="/login" class="nav-link">Login</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="register-wrapper">
+        <div class="container" style="max-width: 440px; margin: 4rem auto; padding: 0 20px;">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="icon-circle">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h2>Create Account</h2>
+                    <p>Join FoodBot with OTP verification</p>
+                </div>
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form id="registrationForm" class="auth-form">
+                    <!-- Step 1: Basic Info -->
+                    <div id="step1">
+                        <div class="form-group">
+                            <label for="username">
+                                <i class="fas fa-user"></i> Username
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" id="username" name="username" required placeholder="Choose a unique username">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="email" id="email" name="email" required placeholder="Enter your email address">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">
+                                <i class="fas fa-phone"></i> Phone Number
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn-primary" onclick="sendOTP()">
+                            <span>Send OTP</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Step 2: OTP Verification -->
+                    <div id="step2" style="display: none;">
+                        <div class="otp-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Verify Your Email</h3>
+                            <p>Enter the 6-digit OTP sent to <span id="emailDisplay"></span></p>
+                        </div>
+                        
+                        <div class="otp-inputs">
+                            <input type="text" maxlength="1" oninput="moveToNext(this, 1)">
+                            <input type="text" maxlength="1" oninput="moveToNext(this, 2)">
+                            <input type="text" maxlength="1" oninput="moveToNext(this, 3)">
+                            <input type="text" maxlength="1" oninput="moveToNext(this, 4)">
+                            <input type="text" maxlength="1" oninput="moveToNext(this, 5)">
+                            <input type="text" maxlength="1" oninput="moveToNext(this, 6)">
+                        </div>
+                        
+                        <div class="otp-timer">
+                            <i class="fas fa-clock"></i>
+                            <span id="timer">02:00</span>
+                        </div>
+                        
+                        <p class="resend-text">
+                            Didn't receive OTP? 
+                            <a href="javascript:void(0)" onclick="resendOTP()" id="resendLink">
+                                Resend OTP
+                            </a>
+                        </p>
+                        
+                        <button type="button" class="btn-primary" onclick="verifyOTP()">
+                            <span>Verify OTP</span>
+                            <i class="fas fa-check-circle"></i>
+                        </button>
+                        
+                        <button type="button" class="btn-secondary" onclick="backToStep1()">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                    </div>
+                    
+                    <!-- Step 3: Password Setup -->
+                    <div id="step3" style="display: none;">
+                        <div class="form-group">
+                            <label for="password">
+                                <i class="fas fa-lock"></i> Create Password
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="password" id="password" name="password" required placeholder="Create a strong password">
+                                <div class="password-strength">
+                                    <div class="strength-bar"></div>
+                                    <span class="strength-text">Weak</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">
+                                <i class="fas fa-lock"></i> Confirm Password
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="password" id="confirmPassword" required placeholder="Confirm your password">
+                            </div>
+                        </div>
+                        
+                        <div class="password-requirements">
+                            <p><i class="fas fa-info-circle"></i> Password must contain:</p>
+                            <ul>
+                                <li id="req-length">At least 8 characters</li>
+                                <li id="req-uppercase">One uppercase letter</li>
+                                <li id="req-lowercase">One lowercase letter</li>
+                                <li id="req-number">One number</li>
+                                <li id="req-special">One special character</li>
+                            </ul>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <span>Create Account</span>
+                            <i class="fas fa-check"></i>
+                        </button>
+                        
+                        <button type="button" class="btn-secondary" onclick="backToStep2()">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                
+                <p class="login-link">
+                    Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        let otpTimer;
+        let timeLeft = 120; // 2 minutes in seconds
+        let userEmail = '';
+        
+        function showStep(step) {
+            // Hide all steps
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            
+            // Show selected step
+            document.getElementById('step' + step).style.display = 'block';
+        }
+        
+        async function sendOTP() {
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!email || !username || !phone) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            try {
+                showToast('Sending OTP...', 'info');
+                
+                const response = await fetch('/api/send-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        purpose: 'registration'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+    userEmail = email;
+    document.getElementById('emailDisplay').textContent = email;
+    
+    // Show OTP step
+    showStep(2);
+    
+    // Start OTP timer
+    startOTPTimer();
+    
+    // Show success message
+    showToast(`OTP sent to ${email}. Check your inbox!`);
+    
+    // REMOVE auto-fill code completely
+    // No auto-fill - user must check their email
+} else {
+                    showToast(data.message || 'Failed to send OTP', 'error');
+                }
+            } catch (error) {
+                console.error('Error sending OTP:', error);
+                showToast('Failed to send OTP', 'error');
+            }
+        }
+        
+        function startOTPTimer() {
+            clearInterval(otpTimer);
+            timeLeft = 120;
+            updateTimerDisplay();
+            
+            otpTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(otpTimer);
+                    document.getElementById('resendLink').style.pointerEvents = 'auto';
+                    document.getElementById('resendLink').style.opacity = '1';
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                document.getElementById('timer').textContent = '00:00';
+            }
+        }
+        
+        function moveToNext(input, nextIndex) {
+            // Only allow numbers
+            input.value = input.value.replace(/\D/g, '');
+            
+            if (input.value.length === 1) {
+                const nextInput = document.querySelector(`.otp-inputs input:nth-child(${nextIndex + 1})`);
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+        }
+        
+        async function verifyOTP() {
+            const otpInputs = document.querySelectorAll('.otp-inputs input');
+            let otp = '';
+            otpInputs.forEach(input => {
+                otp += input.value;
+            });
+            
+            if (otp.length !== 6) {
+                showToast('Please enter the complete 6-digit OTP', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: userEmail,
+                        otp: otp,
+                        purpose: 'registration'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    clearInterval(otpTimer);
+                    showStep(3);
+                    showToast('OTP verified successfully');
+                } else {
+                    showToast(data.message || 'Invalid OTP', 'error');
+                }
+            } catch (error) {
+                console.error('Error verifying OTP:', error);
+                showToast('Failed to verify OTP', 'error');
+            }
+        }
+        
+        async function resendOTP() {
+            if (timeLeft > 0) {
+                showToast(`Please wait ${timeLeft} seconds before resending`, 'error');
+                return;
+            }
+            
+            await sendOTP();
+        }
+        
+        function backToStep1() {
+            clearInterval(otpTimer);
+            showStep(1);
+        }
+        
+        function backToStep2() {
+            showStep(2);
+        }
+        
+        // Password strength checker
+        document.getElementById('password').addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+        });
+        
+        function checkPasswordStrength(password) {
+            const strengthBar = document.querySelector('.strength-bar');
+            const strengthText = document.querySelector('.strength-text');
+            
+            let strength = 0;
+            let requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[^A-Za-z0-9]/.test(password)
+            };
+            
+            // Update requirement indicators
+            Object.keys(requirements).forEach(req => {
+                const element = document.getElementById(`req-${req}`);
+                if (element) {
+                    if (requirements[req]) {
+                        element.classList.add('met');
+                        strength++;
+                    } else {
+                        element.classList.remove('met');
+                    }
+                }
+            });
+            
+            // Update strength bar and text
+            const percentage = (strength / 5) * 100;
+            strengthBar.style.width = `${percentage}%`;
+            
+            if (strength <= 2) {
+                strengthBar.style.background = '#FF6B6B';
+                strengthText.textContent = 'Weak';
+            } else if (strength <= 4) {
+                strengthBar.style.background = '#FFD93D';
+                strengthText.textContent = 'Medium';
+            } else {
+                strengthBar.style.background = '#51CF66';
+                strengthText.textContent = 'Strong';
+            }
+        }
+        
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const email = userEmail;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+            
+            // Check password strength
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[^A-Za-z0-9]/.test(password)
+            };
+            
+            const metRequirements = Object.values(requirements).filter(Boolean).length;
+            if (metRequirements < 3) {
+                showToast('Password is too weak. Please meet more requirements.', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password,
+                        phone: phone
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Registration successful! Redirecting to login...');
+                    setTimeout(() => {
+                        window.location.href = '/login?message=Registration successful! Please login.';
+                    }, 2000);
+                } else {
+                    showToast(data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showToast('Registration failed', 'error');
+            }
+        });
+        
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+
+    <style>
+        .otp-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .otp-header i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .otp-header h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .otp-header p {
+            color: var(--gray);
+        }
+        
+        .otp-inputs {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .otp-inputs input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        
+        .otp-inputs input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+        
+        .otp-timer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .resend-text {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--gray);
+        }
+        
+        .resend-text a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .resend-text a:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        .btn-secondary {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 107, 107, 0.1);
+        }
+        
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+        
+        .strength-bar {
+            height: 4px;
+            background: #FF6B6B;
+            border-radius: 2px;
+            width: 0%;
+            transition: var(--transition);
+        }
+        
+        .strength-text {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+        
+        .password-requirements {
+            background: var(--light-gray);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .password-requirements p {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .password-requirements ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .password-requirements li {
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .password-requirements li:before {
+            content: '○';
+            color: var(--gray);
+        }
+        
+        .password-requirements li.met {
+            color: var(--success);
+        }
+        
+        .password-requirements li.met:before {
+            content: '✓';
+            color: var(--success);
+        }
+        
+        @media (max-width: 480px) {
+            .otp-inputs input {
+                width: 40px;
+                height: 50px;
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</body>
+</html>

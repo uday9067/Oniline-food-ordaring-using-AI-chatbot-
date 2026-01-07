@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="{{ url_for('static', filename='js/favorites.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodBot - Order Delicious Food</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>FoodBot</span>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link active">Menu</a>
+                    <a href="/cart" class="nav-link cart-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    {% if current_user.is_authenticated %}
+                        <a href="/favorites" class="nav-link">
+                            <i class="fas fa-heart"></i>
+                            Favorites
+                        </a>
+                        <a href="/orders" class="nav-link">Orders</a>
+                        {% if current_user.is_admin %}
+                            <a href="/admin" class="nav-link">Admin</a>
+                        {% endif %}
+                        <a href="/logout" class="nav-link">Logout ({{ current_user.username }})</a>
+                    {% else %}
+                        <a href="/login" class="nav-link">Login</a>
+                        <a href="/register" class="nav-link">Register</a>
+                    {% endif %}
+                    <a href="/about" class="nav-link">About</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Order Food with AI</h1>
+                <p class="hero-subtitle">Chat with our AI assistant to order your favorite meals<br>Project by Uday Suryavanshi</p>
+                <button class="btn-primary" onclick="openChatbot()">
+                    <i class="fas fa-comments"></i>
+                    Start Ordering
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="menu-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Menu</h2>
+                <p>Explore our delicious selection</p>
+            </div>
+
+            <!-- Success Message -->
+            <div style="background: #d4edda; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+                <h4 style="color: #155724;">✅ Menu Loaded Successfully!</h4>
+                <p style="color: #155724; margin: 0;">
+                    Menu Items: {{ menu_items|length }} | 
+                    User: {{ current_user.username if current_user.is_authenticated else 'guest' }} | 
+                    Favorites: {{ user_favorites|length }}
+                </p>
+            </div>
+
+            <div class="category-filter">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="main">Mains</button>
+                <button class="category-btn" data-category="dessert">Desserts</button>
+                <button class="category-btn" data-category="beverage">Beverages</button>
+                <button class="category-btn" data-category="side">Sides</button>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                {% for item in menu_items %}
+                <div class="menu-card" data-category="{{ item.category }}">
+                    <div class="menu-card-image">
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'">
+                        <div class="menu-card-badge">{{ item.category }}</div>
+                        {% if current_user.is_authenticated %}
+                        <div class="favorite-icon {% if item.id in user_favorites %}active{% endif %}" 
+                             onclick="toggleFavorite('{{ item.name }}')">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        {% else %}
+                        <div class="favorite-icon" onclick="showLoginPrompt()">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="menu-card-content">
+                        <h3 class="menu-card-title">{{ item.name.replace('-', ' ').title() }}</h3>
+                        <p class="menu-card-description">{{ item.description }}</p>
+                        <div class="menu-card-footer">
+                            <span class="menu-card-price">${{ "%.2f"|format(item.price) }}</span>
+                            <button class="btn-add-cart" onclick="quickAddToCart('{{ item.name }}')">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-widget" id="chatbotWidget">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <div class="chatbot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h3>FoodBot</h3>
+                    <span class="status-indicator">Online</span>
+                </div>
+            </div>
+            <button class="chatbot-close" onclick="closeChatbot()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <p>Hello! I'm your AI food assistant. You can:</p>
+                    <p>• Order food: "Add pizza to cart"</p>
+                    <p>• Track orders: "Where's my order?"</p>
+                    <p>• Get recommendations: "Suggest something"</p>
+                    <p>• Manage favorites: "Add this to favorites"</p>
+                    <p>How can I help you today? 😊</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chatbot-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)">
+            <button class="btn-send" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <button class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()">
+        <i class="fas fa-comments"></i>
+        <span class="chatbot-notification">1</span>
+    </button>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Item added to cart!</span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        console.log('✅ WORKING TEMPLATE LOADED - Menu items:', {{ menu_items|length }});
+        
+        function showLoginPrompt() {
+            if (confirm('Please login to add items to favorites! Would you like to login now?')) {
+                window.location.href = '/login';
+            }
+        }
+
+        // Force display all menu cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuCards = document.querySelectorAll('.menu-card');
+            console.log('🎯 Menu cards found:', menuCards.length);
+            
+            menuCards.forEach(card => {
+                card.style.display = 'block';
+            });
+        });
+        async function toggleFavorite(itemName) {
+    console.log('❤️ Toggling favorite for:', itemName);
+    
+    try {
+        const response = await fetch('/api/favorite/' + itemName, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        console.log('Favorite API response:', data);
+        
+        if (data.success) {
+            showToast(data.message);
+            
+            // Update heart icon visually
+            const heartIcons = document.querySelectorAll('.favorite-icon');
+            heartIcons.forEach(icon => {
+                const card = icon.closest('.menu-card');
+                const cardItemName = card?.querySelector('.menu-card-title')?.textContent.toLowerCase().replace(/ /g, '-');
+                
+                if (cardItemName === itemName) {
+                    if (data.action === 'added') {
+                        icon.classList.add('active');
+                        console.log('✅ Heart icon activated for:', itemName);
+                    } else {
+                        icon.classList.remove('active');
+                        console.log('❌ Heart icon deactivated for:', itemName);
+                    }
+                }
+            });
+            
+            // Reload favorites page if we're on it
+            if (window.location.pathname === '/favorites' && data.action === 'removed') {
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+            
+        } else {
+            showToast(data.message || 'Failed to update favorites', 'error');
+        }
+    } catch (error) {
+        console.error('❌ Toggle favorite error:', error);
+        showToast('Failed to update favorites', 'error');
+    }
+}
+
+// Add this function to show login prompt for guests
+function showLoginPrompt() {
+    if (confirm('Please login to add items to favorites! Would you like to login now?')) {
+        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+    }
+}
+    </script>
+</body>
+</html>

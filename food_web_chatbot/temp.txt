@@ -1,0 +1,30 @@
+bro i am very sad my teacher said that he this is very basic project and he want me to add login,registration option and admin page who can add itmes to the website.
+1.erd
+2.use case
+3.class
+4.sequence
+5.component
+6. Hierarchy diagram
+7.data dictonary table
+
+food_web_chatbot/
+├── app.py (updated)
+├── models.py (updated)
+├── chatbot.py (updated)
+├── order_tracking.py (NEW)
+├── templates/
+│   ├── index.html (needs minor updates)
+│   ├── about.html
+│   ├── login.html
+│   ├── register.html
+│   ├── admin.html (needs updates for analytics)
+│   ├── menu.html
+│   ├── cart.html
+│   ├── favorites.html (NEW)
+│   ├── orders.html (NEW)
+│   └── order_tracking.html (NEW)
+└── static/
+    ├── css/
+    │   └── style.css (updated)
+    └── js/
+        └── script.js (updated)
